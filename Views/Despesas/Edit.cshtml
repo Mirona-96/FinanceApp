@@ -1,0 +1,41 @@
+﻿@model FinanceApp.Models.Despesa
+
+<div class="container mt-4">
+    <div class="card shadow border-0">
+        <div class="card-header bg-primary text-white">
+            <h3 class="mb-0">Editar Despesa</h3>
+        </div>
+    </div>
+
+
+    <div class="card-body">
+        <form asp-action="Edit" method="post">
+            @Html.AntiForgeryToken()
+            <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+
+            <div class="form-group">
+                <label asp-for="Montante">Montante</label>
+                <input asp-for="Montante" class="form-control" placeholder="Ex: 1500,00 MZN">
+                <span asp-validation-for="Montante" class="text-danger"></span>
+            </div>
+            <div class="form-group">
+                <label asp-for="Descricao">Descricao</label>
+                <input asp-for="Descricao" class="form-control" placeholder="Insira a descricao da despesa">
+                <span asp-validation-for="Descricao" class="text-danger"></span>
+            </div>
+            <div class="form-group">
+                <label asp-for="Categoria">Categoria</label>
+                <input asp-for="Categoria" class="form-control" placeholder="Insira categoria">
+            </div>
+
+            <div class="mt-4 text-end">
+                <button type="submit" class="btn btn-success px-4">
+                    <i class="bi bi-check-circle"></i>Salvar
+                </button>
+                <a asp-action="Index" class="btn btn-secondary ms-2 px-4">
+                    <i class="bi bi-arrow-left"></i> Voltar
+                </a>
+            </div>
+        </form>
+    </div>
+</div>

@@ -1,0 +1,111 @@
+﻿@model IEnumerable<FinanceApp.Models.Despesa>
+
+    
+    
+    <div class="container mt-4">
+        <div class="card shadow border-0">
+         <div class="card-header bg-primary text-white d-flex justify-content-between align-items-center">
+            <h3 class="mb-0"><i class="bi bi-wallet2 me-2"></i>Minhas Despesas</h3>
+            <a asp-action="Create" class="btn btn-light btn-sm">
+                <i class="bi bi-plus-circle"></i> Nova Despesa
+            </a>
+         </div>
+
+          <div class="card-body p-0">
+            @if (Model == null | !Model.Any())
+            {
+                <div class="alert alert-info m-3 text-center">
+                    <i class="bi bi-info-circle"></i> Nenhuma despesa registada até ao momento.
+                </div>
+            }
+            else
+            {
+                var total = Model.Sum(d => d.Montante);
+
+                <div class="table-responsive">
+                    <table class="table table-striped align-middle mb-0">
+                        <thead class="table-light">
+                            <tr>
+                                <th scope="col">#</th>
+                                <th scope="col">Data</th>
+                                <th scope="col">Montante (MZN)</th>
+                                <th scope="col">Descricao</th>
+                                <th scope="col">Categoria</th>
+                                <th class="text-center">Acções</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var item in Model)
+                            {
+                                <tr>
+                                    <td>@item.Id</td>
+                                    <td>@item.Data.ToString("dd/MM/yyyy")</td>
+                                    <td>@item.Montante.ToString("N2")</td>
+                                    <td>@item.Descricao</td>
+                                    <td>@item.Categoria</td>
+                                    <td class="text-center">
+                                        <a asp-action="Edit" asp-route-id="@item.Id" class="btn btn-sm btn-outline-warning me-1">
+                                            <i class="bi bi-pencil-square"></i>
+                                        </a>
+                                        <form asp-action="Delete" asp-route-id="@item.Id" method="post"
+                                              onsubmit="return confirm('Tem a certeza que deseja eliminar esta despesa?');"
+                                              class="d-inline">
+                                            @Html.AntiForgeryToken()
+                                            <button type="submit" class="btn btn-sm btn-outline-danger">
+                                                <i class="bi bi-trash"></i>
+                                            </button>
+                                        </form>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                        <tfoot class="table-light fw-bold">
+                            <tr>
+                                <td colspan="2" class="text-end">Total</td>
+                                <td class="text-end">@total.ToString("N2")</td>
+                                <td colspan="3"></td>
+                            </tr>
+                        </tfoot>
+                    </table>
+                </div>
+            }
+          </div>
+        </div>
+    </div>
+
+    <div>
+    <h2>Grafico</h2>
+    <div>
+        <canvas style="max-width:450px; max-height:450px" id="myChart"></canvas>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <script>
+        const ctx = document.getElementById('myChart');
+
+        fetch('/Despesas/GetChart') //leva a action do controller
+        .then(response => response.json())
+        .then (data => {
+              new Chart(ctx, {
+                  type: 'pie',
+                  data: {
+                    labels: data.map(d => d.categoria),
+                    datasets: [{
+
+                      data: data.map(d => d.total),
+                    }]
+                  },
+                });
+              })
+        
+    </script>
+    </div>
+
+
+@section Scripts {
+    <!-- Validação client-side -->
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+}
